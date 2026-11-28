@@ -41,15 +41,16 @@ final class TripTotalsTests: XCTestCase {
     }
 
     func test_timeZonesCrossed_halfHours_roundAtTheEnd() {
-        func leg(_ id: String, from: String, to: String) -> MapLeg {
-            MapLeg(id: id, kind: .flight,
-                   origin: FactsTestData.mark("A", latitude: 0, longitude: 0, zone: from),
-                   destination: FactsTestData.mark("B", latitude: 0, longitude: 10, zone: to),
-                   start: start, end: start.addingTimeInterval(3600), flightNumber: nil)
-        }
-        XCTAssertEqual(TripTotals.timeZonesCrossed(by: [leg("1", from: "America/New_York", to: "Asia/Kolkata")]), 11, "10½ hours")
-        XCTAssertEqual(TripTotals.timeZonesCrossed(by: [leg("1", from: "Asia/Kolkata", to: "Asia/Dubai"),
-                                                        leg("2", from: "Asia/Dubai", to: "Asia/Kolkata")]), 3, "1½ and 1½")
+        XCTAssertEqual(TripTotals.timeZonesCrossed(by: [zoned("1", from: "America/New_York", to: "Asia/Kolkata")]), 11, "10½ hours")
+        XCTAssertEqual(TripTotals.timeZonesCrossed(by: [zoned("1", from: "Asia/Kolkata", to: "Asia/Dubai"),
+                                                        zoned("2", from: "Asia/Dubai", to: "Asia/Kolkata")]), 3, "1½ and 1½")
+    }
+
+    func test_timeZonesCrossed_acrossTheDateLine_countsTheShorterWayRoundTheClock() {
+        XCTAssertEqual(TripTotals.timeZonesCrossed(by: [zoned("1", from: "Pacific/Honolulu", to: "Australia/Sydney")]), 3,
+                       "UTC−10 to UTC+11: 21 hours on the clock, 3 the way the plane flies")
+        XCTAssertEqual(TripTotals.timeZonesCrossed(by: [zoned("1", from: "Asia/Tokyo", to: "America/Anchorage")]), 6,
+                       "UTC+9 to UTC−9")
     }
 
     func test_timeZonesCrossed_anUnknownZone_addsNothing() {
@@ -62,5 +63,15 @@ final class TripTotalsTests: XCTestCase {
 
     func test_longestFlight_isDubaiToLouisville() throws {
         XCTAssertEqual(TripTotals.longestFlight(of: try europe().map.legs)?.id, "f3")
+    }
+
+    // MARK: - Legs
+
+    /// An hour's flight from `from`'s time zone to `to`'s.
+    private func zoned(_ id: String, from: String, to: String) -> MapLeg {
+        MapLeg(id: id, kind: .flight,
+               origin: FactsTestData.mark("A", latitude: 0, longitude: 0, zone: from),
+               destination: FactsTestData.mark("B", latitude: 0, longitude: 10, zone: to),
+               start: start, end: start.addingTimeInterval(3600), flightNumber: nil)
     }
 }

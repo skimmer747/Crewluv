@@ -264,7 +264,7 @@ The app and the website each have one pure facts engine, held to the same answer
   - Each leads the chip for 5 minutes.
   - The facts panel lists earlier ones: "Crossed into Canada at 1:12 pm".
 - **Trip totals:** cities, miles, time zones crossed and sunsets from the cockpit.
-  - Time zones crossed is the sum, over flight legs, of the change in UTC offset between departure and arrival, in whole hours.
+  - Time zones crossed is the sum, over flight legs, of the change in UTC offset between departure and arrival, the shorter way round the clock, in whole hours (stage 2 facts design §4.8).
 
 ### 8.4 Where they're headed
 

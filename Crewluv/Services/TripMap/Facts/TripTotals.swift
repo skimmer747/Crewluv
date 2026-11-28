@@ -37,13 +37,16 @@ nonisolated struct TripTotals: Equatable, Sendable {
         )
     }
 
-    /// Each flight's change in UTC offset as a positive number, summed in seconds and rounded to the nearest hour at
-    /// the end. A flight with an unknown time zone at either end adds nothing. Across the date line that's the change
-    /// in offset, not the zones flown over: Tokyo to Anchorage counts 18.
+    /// Each flight's change in UTC offset, the shorter way round the clock, summed in seconds and rounded to the
+    /// nearest hour at the end. A flight with an unknown time zone at either end adds nothing. Across the date line
+    /// that's the zones the plane flies over, not the jump on the clock: Honolulu to Sydney counts 3, not 21, and Tokyo
+    /// to Anchorage 6.
     static func timeZonesCrossed(by legs: [MapLeg]) -> Int {
+        let day = 24 * 3600
         let seconds = legs.filter { $0.kind == .flight }.reduce(0) { total, leg in
             guard let from = leg.origin.timeZone, let to = leg.destination.timeZone else { return total }
-            return total + abs(to.secondsFromGMT(for: leg.end) - from.secondsFromGMT(for: leg.start))
+            let change = abs(to.secondsFromGMT(for: leg.end) - from.secondsFromGMT(for: leg.start)) % day
+            return total + min(change, day - change)
         }
         return Int((Double(seconds) / 3600).rounded())
     }

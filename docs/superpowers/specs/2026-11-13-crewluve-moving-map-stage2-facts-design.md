@@ -173,7 +173,7 @@ On the ground, the headline is Stage 1's: the place and its local time, the next
 - **Cities:** the destinations of finished flights, each once, home left out, as Stage 1 counts them.
 - **Miles:** Stage 1's `milesFlown(by:)` up to a moment, and `totalMiles` for the whole trip.
 - **Time zones:**
-  - each finished flight's change in UTC offset, from departure to arrival, taken as a positive number;
+  - each finished flight's change in UTC offset, from departure to arrival, taken as a positive number the shorter way round the clock, so across the date line it's the zones the plane flies over: Honolulu to Sydney counts 3, not 21 (Todd, 28 Nov 2026);
   - summed in seconds and rounded to the nearest whole hour at the end;
   - a flight with an unknown time zone at either end adds nothing.
 - **Cockpit sunsets:** the cockpit sunsets in finished flights, or up to the moment.
