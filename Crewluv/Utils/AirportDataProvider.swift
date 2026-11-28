@@ -9,7 +9,7 @@
 import Foundation
 
 /// Simplified airport information for route display
-struct AirportData {
+nonisolated struct AirportData: Sendable {
     let iata: String
     let city: String
     /// Two-letter USPS state code for USA airports; `nil` for international.
@@ -25,18 +25,24 @@ class AirportDataProvider {
 
     private let airports: [String: AirportData]
 
+    /// The website's airports (`AirportList`), read the first time a code misses the table below. While the table
+    /// alone was asked, the trip map dropped every leg to or from an airport it didn't have, like Sydney.
+    private static let listedAirports = AirportList.loadBundled()
+
     private init() {
         airports = Self.buildAirportDatabase()
     }
 
-    /// Look up airport info by IATA code
+    /// Look up airport info by IATA code: the table below's entry, else the website's list.
     func airportInfo(forIataCode iataCode: String) -> AirportData? {
-        airports[iataCode.uppercased()]
+        let code = iataCode.uppercased()
+        return airports[code] ?? Self.listedAirports[code]
     }
 
     // MARK: - Airport Database
 
-    /// Look up airport info by city name (returns all matches)
+    /// Look up airport info by city name (returns all matches). The table's alone: CrewLu sends each city in its own
+    /// spelling, which the table keeps, and the website's list names many places alike.
     func airportInfo(forCity city: String) -> [AirportData] {
         airports.values.filter { $0.city.caseInsensitiveCompare(city) == .orderedSame }
     }
@@ -349,7 +355,7 @@ class AirportDataProvider {
             ("BAH", "Bahrain", nil, "Bahrain", 26.2708, 50.6336),
             ("AMM", "Amman", nil, "Jordan", 31.7226, 35.9932),
             ("NGO", "Nagoya", nil, "Japan", 34.8584, 136.8125),
-            ("TAO", "Qingdao", nil, "China", 36.2661, 120.3744),
+            ("TAO", "Qingdao", nil, "China", 36.3620, 120.0882),
 
             // Europe
             ("LHR", "London", nil, "UK", 51.4700, -0.4543),

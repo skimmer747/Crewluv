@@ -83,7 +83,32 @@ struct TripMapStatusTests {
         #expect(map.legs.map(\.id) == ["drive-home"])
     }
 
+    // MARK: - Airports outside the app's own table
+
+    @Test func test_initStatus_onALayoverBeforeAFlightToSydney_drawsEveryFlight() throws {
+        let map = try #require(TripMap(status: status(.layover, legs: pacificTrip), at: hours(30)))
+
+        #expect(map.legs.map(\.id) == ["anc-hnl", "hnl-syd", "syd-icn", "icn-del"],
+                "Sydney's two flights too, though Sydney isn't in the app's own airport table")
+        #expect(map.nextFlight(after: hours(30))?.id == "hnl-syd")
+        #expect(map.pilotLocation(at: hours(30))?.code == "HNL")
+    }
+
     // MARK: - Legs
+
+    /// ANC → HNL, a day and a half in Honolulu, HNL → SYD, a day in Sydney, SYD → ICN, a day in Seoul, ICN → DEL: one
+    /// trip, T1, through airports that aren't all in the app's own table.
+    private var pacificTrip: [TripLeg] {
+        [
+            TripMapTestLegs.leg("anc-hnl", from: "ANC", to: "HNL", start: hours(0), hours: 6, flightNumber: "UPS33"),
+            TripMapTestLegs.leg("honolulu", .layover, start: hours(6), hours: 36),
+            TripMapTestLegs.leg("hnl-syd", from: "HNL", to: "SYD", start: hours(42), hours: 10, flightNumber: "UPS34"),
+            TripMapTestLegs.leg("sydney", .layover, start: hours(52), hours: 27),
+            TripMapTestLegs.leg("syd-icn", from: "SYD", to: "ICN", start: hours(79), hours: 10.5, flightNumber: "UPS37"),
+            TripMapTestLegs.leg("seoul", .layover, start: hours(89.5), hours: 30),
+            TripMapTestLegs.leg("icn-del", from: "ICN", to: "DEL", start: hours(119.5), hours: 8, flightNumber: "UPS39"),
+        ]
+    }
 
     /// A commuter, home Orlando and base Louisville, home for a few hours between trips, so no gap between legs
     /// reaches a day: S1 ends at base, a drive home, a jumpseat back, T2, a jumpseat home, a drive to work, T3.
